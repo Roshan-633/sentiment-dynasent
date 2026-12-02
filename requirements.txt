@@ -1,0 +1,7 @@
+# Core libraries used by src/ and notebooks.
+# Install: python -m pip install -r requirements.txt
+
+matplotlib==3.11.2
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.9.1
