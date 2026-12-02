@@ -1,0 +1,25 @@
+# Virtual environment (rebuilt from requirements.txt)
+.venv/
+
+# Data: downloaded by src/download_data.py, never committed
+/data/
+
+# Model checkpoints and weights (large; stored on Drive / HF Hub instead)
+/checkpoints/
+*.pt
+*.safetensors
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter autosaves
+.ipynb_checkpoints/
+
+# Editor and OS clutter
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Secrets (API tokens etc.)
+.env
