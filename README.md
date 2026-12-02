@@ -1,42 +1,21 @@
-# Multiclass Sentiment Analysis with BiGRU + Attention
+# sentiment-dynasent
 
-This project focuses on building and evaluating deep learning models for **sentiment analysis** on textual data.  
-The objective was to classify text into three sentiment categories — **positive, negative, and neutral** — using advanced sequence modeling techniques.
+Three-class sentiment classification (positive / neutral / negative) on the DynaSent v1.1 dataset.
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/your-username/your-repo/blob/main/sentiment_analysis.ipynb)
+> **Status: being rebuilt (Dec 2026).** The original 2025 notebook and README are kept in `archive/` for reference. Their reported score was not computed on a proper evaluation split and is retired. New results will appear here only once they are reproducible from this repo.
 
----
+## Plan
+- Baselines: majority class, TF-IDF + Logistic Regression
+- BiGRU with GloVe embeddings and masked attention
+- Fine-tuned transformer (DistilBERT, then RoBERTa)
+- Evaluation on the official DynaSent dev/test splits: macro-F1, per-class F1, confusion matrix
 
-## Project Overview
-- Explored multiple architectures, starting from classical baselines to recurrent neural networks.  
-- Implemented a **BiGRU with Attention mechanism**, which outperformed simpler models like UniGRU.  
-- Incorporated **pre-trained GloVe embeddings** and a **custom preprocessing pipeline** to boost performance.  
+## Setup (Windows, so far)
+```
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+```
 
----
-
-## Key Features
-- **Preprocessing Pipeline**: tokenization, lemmatization, and tailored stopword removal for sentiment-critical words.  
-- **Deep Learning Model**: BiGRU with an attention layer to capture contextual importance in text sequences.  
-- **Word Embeddings**: 300-dimensional pre-trained Stanford **GloVe embeddings** for rich semantic representation.  
-- **Training Setup**: Adam optimizer, learning rate 0.001, batch size 32, trained for 14 epochs.  
-
----
-
-## Results
-- Achieved an **F1 Score of 0.62** on the test set.  
-- BiGRU with Attention showed clear improvements over simpler baselines (e.g., UniGRU ~0.47–0.49 F1).  
-- Custom stopword list significantly improved performance by retaining sentiment-bearing words.  
-
----
-
-## Error Analysis & Future Work
-- Struggled with ambiguous or sarcastic sentences containing mixed sentiments.  
-- Potential improvements include integrating **POS tagging**, **domain-specific embeddings**, or **transformer-based models** for better semantic understanding.  
-
----
-
-## Files and links
-- `sentiment_analysis.ipynb` → Main Colab notebook with preprocessing, model training, and evaluation.
-- glove embeddings download link - "https://nlp.stanford.edu/data/glove.6B.zip"
-  
-
+## Data
+DynaSent v1.1 (Potts et al., 2020), licensed CC BY 4.0. A download script is coming next.
