@@ -11,7 +11,7 @@ Format: decision / alternatives / why / evidence. One entry per choice, newest a
 ## 2026-12-03: Exact pins, top-level packages only
 - **Decision:** `requirements.txt` lists only the packages the code imports directly (numpy, pandas, matplotlib, scikit-learn), each pinned with `==` to the version installed in the venv.
 - **Alternatives:** `pip freeze > requirements.txt` (pins everything); unpinned or `>=` versions.
-- **Why:** `pip freeze` also pins transitive dependencies (e.g. scipy, which scikit-learn needs and pip resolves on its own) and Windows-only packages (e.g. pywin32, pulled in by Jupyter) that fail to install on Colab (Linux). Loose versions let a future install pick different versions and silently change results. Exact pins on top-level packages keep the recipe both reproducible and portable.
+- **Why:** `pip freeze` also pins transitive dependencies (e.g. scipy, which scikit-learn needs and pip resolves on its own) and Windows-only packages (e.g. colorama, installed by ipython only on Windows), which a Linux machine doesn't need; some such packages have no Linux build at all and make the install fail.
 - **Evidence:** versions read from `pip freeze` filtered to these packages; `pip install -r requirements-dev.txt` reported every line as "already satisfied".
 
 ## 2026-12-03: Two requirements files
