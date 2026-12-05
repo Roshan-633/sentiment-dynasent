@@ -31,3 +31,21 @@ Format: decision / alternatives / why / evidence. One entry per choice, newest a
 - **Alternatives:** delete both and rely on git history; leave both at the repo root.
 - **Why:** both copies had identical code, so one is enough. The clean copy is the one GitHub renders, because its widget metadata was removed. Keeping it visible in `archive/` lets a reviewer compare the original with the rebuilt project without digging through git history. It was moved with `git mv`, so its history follows it.
 - **Evidence:** commit `c6bea27` (`rename ... (100%)`).
+
+## 2026-12-05: Standard-library urllib for the download, not requests
+- **Decision:** download the dataset with `urllib.request` (built into Python).
+- **Alternatives:** `requests` (third-party, nicer API).
+- **Why:** the script makes a single download from a public URL, which `urllib` handles in one call. Every dependency must be installed, pinned and kept compatible on every machine, so one is only added when it saves real work. `requests` would be worth it for authenticated APIs, retries or many calls; none apply here.
+- **Evidence:** `requirements.txt` unchanged by this step.
+
+## 2026-12-05: Data fetched by a script, never committed
+- **Decision:** `src/download_data.py` downloads DynaSent into `data/`, which is gitignored.
+- **Alternatives:** commit the dataset files to the repo.
+- **Why:** git keeps every committed file in history forever, so every clone would carry the dataset; GitHub limits large files, and the same rule will cover model checkpoints later; the authors' repo is the source of truth (license, versions), and a copy could drift from it. The script plus the row check gives everyone the identical data with one command.
+- **Evidence:** after running the script, `git status` does not list `data/`.
+
+## 2026-12-05: Split-size check as an acceptance test, with an exit code
+- **Decision:** after extracting, the script counts the rows in every split, compares them with the known counts, and exits with code 1 on any mismatch or missing file.
+- **Alternatives:** trust the download; only print counts and check them by eye.
+- **Why:** a truncated or changed download would otherwise silently corrupt every later result. A nonzero exit code lets whatever runs the script (a Colab cell, CI, an Airflow task) stop automatically instead of continuing on bad data.
+- **Evidence:** first run printed OK for all 7 files with exit code 0; a deliberately wrong expected count produced MISMATCH and exit code 1.
