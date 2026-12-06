@@ -34,17 +34,25 @@ def download (url: str, dest: Path):
 # .part is just a filename. It isn't a file format or a conversion, so it works for any file type: zip, mp4, mkv, jpg, anything.
 # it renames tmp to dest. If dest already exists, it's silently overwritten.
 
+def is_junk(name: str) -> bool:
+    """macOS metadata files added when the zip was made on a Mac."""
+    return "__MACOSX" in name or Path(name).name.startswith("._")
+
+# this is a helper function added to filter out possible duplicate data coming from mac folders.
+
 def extract(zip_path: Path, out_dir: Path) -> None:
     marker = out_dir / ".extracted"
     if marker.exists():
         print(f"[skip] already extracted to {out_dir}")
         return
     with zipfile.ZipFile(zip_path) as zf:
-        zf.extractall(out_dir)
+        members = [m for m in zf.namelist() if not is_junk(m)]
+        zf.extractall(out_dir, members=members)
     marker.touch()
     print(f"[done] extracted to {out_dir}")
 
 # The marker(a '.extracted' file) is only created after extractall succeeds, so it means "finished", not just "started".
+# members= tells extractall to extract only those entries.
 
 def count_rows(path: Path) -> int:
     with path.open(encoding="utf-8") as f:
@@ -57,7 +65,7 @@ def count_rows(path: Path) -> int:
 def check_counts(raw_dir: Path) -> bool:
     files = sorted(
         p for p in raw_dir.rglob("*.jsonl")
-        if "__MACOSX" not in p.parts and not p.name.startswith("._")
+        if not is_junk(str(p))
     )
     all_ok = True
     found = set()
