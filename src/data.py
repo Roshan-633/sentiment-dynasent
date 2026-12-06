@@ -38,3 +38,7 @@ def load_split(name: str) -> pd.DataFrame:
     df = pd.read_json(find_file(SPLITS[name]), lines=True)
     df["split"] = name
     return df
+
+def keep_three_classes(df: pd.DataFrame) -> pd.DataFrame:
+    """Drop rows whose gold label is 'mixed' or missing (no majority)."""
+    return df[df["gold_label"].isin(LABELS)].reset_index(drop=True)
