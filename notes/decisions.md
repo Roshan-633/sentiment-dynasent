@@ -49,3 +49,27 @@ Format: decision / alternatives / why / evidence. One entry per choice, newest a
 - **Alternatives:** trust the download; only print counts and check them by eye.
 - **Why:** a truncated or changed download would otherwise silently corrupt every later result. A nonzero exit code lets whatever runs the script (a Colab cell, CI, an Airflow task) stop automatically instead of continuing on bad data.
 - **Evidence:** first run printed OK for all 7 files with exit code 0; a deliberately wrong expected count produced MISMATCH and exit code 1.
+
+## 2026-12-07: Three-class training; mixed and no-majority rows dropped
+- **Decision:** train on gold labels negative / neutral / positive only; drop rows labelled mixed or with no majority (NaN) via `keep_three_classes` in `src/data.py`.
+- **Alternatives:** four classes including mixed; keep the no-majority rows with some fallback label.
+- **Why:** the official dev/test sets and the paper's results are three-class (mixed exists only in train files), so a three-class model keeps results comparable. No-majority rows have no agreed answer and would add label noise as hard labels; their votes remain usable for soft-label training (S7). **Limitation:** the model must choose one of three labels even for genuinely mixed sentences. This goes in the model card, and "mixed sentiment" is an error-analysis category in S5. Detecting mixed sentences (e.g. close positive and negative probabilities) is a possible later experiment, testable on held-out mixed rows.
+- **Evidence:** 93,553 of 112,994 train rows kept (82.8%); 01_eda.ipynb.
+
+## 2026-12-07: Macro-F1 as main metric (confirmed by EDA)
+- **Decision:** macro-F1 on dev/test, plus per-class F1 and a confusion matrix.
+- **Alternatives:** accuracy; weighted F1.
+- **Why:** train is imbalanced (about half neutral after filtering) while dev/test are balanced; macro-F1 weights every class equally, so a model that over-predicts neutral cannot look good. Class weights in training are left as an experiment for S2/S3.
+- **Evidence:** reports/figures/01_class_balance.png.
+
+## 2026-12-07: EDA on train and dev only
+- **Decision:** analysis never looks inside the test sets beyond row counts.
+- **Alternatives:** explore all splits.
+- **Why:** choices made after looking at test data quietly fit the test set (data snooping), and the final test score stops being an honest estimate.
+- **Evidence:** —
+
+## 2026-12-07: Notebooks vs pipeline
+- **Decision:** scripts in `src/` are the pipeline. Analysis notebooks import from `src/` (repo root added to `sys.path` in the setup cell); `src/` never depends on a notebook. Colab notebooks will be thin launchers in their own `colab/` folder.
+- **Alternatives:** self-contained notebooks with their own loading code; a proper installable package now (`pyproject.toml` + `pip install -e .`).
+- **Why:** one shared loader means the EDA describes exactly the data the models train on; duplicated logic drifts (a notebook-only file search would have picked up the `__MACOSX` junk the script already filtered). Packaging is deferred to S8, where it is the whole job.
+- **Evidence:** —
