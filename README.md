@@ -12,7 +12,7 @@ Classify an English sentence as positive, neutral or negative. DynaSent is built
 Each sentence has five crowdworker labels plus a majority ("gold") label.
 
 ## Data
-DynaSent v1.1 (Potts et al., 2020), licensed CC BY 4.0. It is downloaded by a script and never committed to this repo. The script verifies the row count of every file:
+DynaSent v1.1 (Potts et al., 2021), licensed CC BY 4.0. It is downloaded by a script and never committed to this repo. The script verifies the row count of every file:
 
 | File | Rows |
 |---|---:|
@@ -25,6 +25,20 @@ DynaSent v1.1 (Potts et al., 2020), licensed CC BY 4.0. It is downloaded by a sc
 | sst-dev-validated (external check) | 1,101 |
 
 Training will use only rows whose gold label is positive, neutral or negative. Rows labelled mixed or without a majority are dropped; the exact count is recorded in the data-analysis stage.
+
+### Key findings (from [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb), train and dev only)
+- **Labels:** every sentence has 5 crowdworker votes; the gold label is the one chosen by at least 3, otherwise there is no majority.
+- **Training data used:** positive / neutral / negative only. Mixed and no-majority rows are dropped, leaving 93,553 of 112,994 train rows (82.8%), 86% of them from Round 1.
+- **Imbalance:** after filtering, train is about half neutral (50.8%) while dev and test are balanced, so the main metric is macro-F1.
+- **Label agreement:** the dev sets contain no 3-of-5 votes; 43% of Round 1 train and 30% of Round 2 train rows have only 3 of 5. Training labels are noisier than evaluation labels.
+- **Hard by design:** the authors' Round-1 model scores 53.0% on Round 1 train but 33.3% on Round 1 dev, which is chance level for three balanced classes.
+- **Sentence ≠ review:** Round 1 sentences come only from 1- and 5-star reviews, and 34% of kept sentences from 1-star reviews are positive.
+- **Round 1 vs Round 2:** Round 2 is positive-heavy, 18% mixed before filtering, and more compact (99th percentile 31 words vs 40). Under 0.3% of sentences exceed 50 words.
+- **Caveat (official splits):** splits are by sentence, not by review: about 63% of Round 1 dev and test sentences come from a review that also has sentences in train. The official splits are kept for comparability with the paper.
+
+![Gold-label distribution per split](reports/figures/01_class_balance.png)
+![Votes for the gold label](reports/figures/02_agreement.png)
+
 
 ## Approach (planned)
 - **Protocol:** train on Round 1 + Round 2 train; tune and early-stop on the dev sets; evaluate on the test sets **once, at the end**.
