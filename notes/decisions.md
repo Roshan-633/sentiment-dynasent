@@ -79,3 +79,15 @@ Format: decision / alternatives / why / evidence. One entry per choice, newest a
 - **Alternatives:** keep only rows with at least 4/5 agreement; replace hard labels with soft labels from the vote proportions.
 - **Why:** the dev sets contain no 3/5 rows at all, while 43% of Round 1 train and 30% of Round 2 train do, so the model learns from noisier labels than it is graded on. Dropping those rows would remove a large share of training data on an untested assumption. The baseline keeps all rows; whether filtering helps is tested as an S5 ablation (≥ 4/5 rows only), and soft labels are the S7 experiment.
 - **Evidence:** every train/dev row has exactly 5 votes; reports/figures/02_agreement.png; 01_eda.ipynb.
+
+## 2026-12-08: Keep the official splits despite review overlap
+- **Decision:** use DynaSent's published train/dev/test splits unchanged.
+- **Alternatives:** re-split by review_id so no review spans train and evaluation.
+- **Why:** the splits are the benchmark; re-splitting would make results incomparable with the paper and other work. The overlap is documented instead, and its effect is measured in S5 (scores on dev sentences whose review is in train vs. not).
+- **Evidence:** 62.7% of R1 dev and 63.7% of R1 test sentences share a review with R1 train; identical sentences across splits are few and generic ("amazing!", "it was ok.").
+
+## 2026-12-08: Provisional max length of 50 words for the BiGRU
+- **Decision:** cap BiGRU input at 50 words (to confirm in S3 after text cleaning).
+- **Alternatives:** the full length (up to 258 words) with dynamic padding; a lower cap.
+- **Why:** only 0.28% of R1 train/dev sentences and almost no R2 sentences exceed 50 words, so the cap loses almost nothing while keeping batches small. Transformer limits are set separately in S4 (subword tokens are longer than words).
+- **Evidence:** over-50 table in 01_eda.ipynb.
