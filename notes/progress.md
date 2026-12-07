@@ -4,4 +4,6 @@
 
 - 2026-12-05 (S0, part 2): download_data.py (idempotent, row-count check, exit code); README skeleton; fresh-clone test passed. S0 done. Next: S1 data understanding.
 
-- 2026-12-07 (S1, session 1): fixed macOS junk in extraction; src/data.py (load_split, keep_three_classes); 01_eda notebook with class-balance figure; label + notebook decisions logged. Next: lengths, R1 vs R2, annotator agreement, review leakage check.
+- 2026-12-06 (S1, session 1): fixed macOS junk in extraction; src/data.py (load_split, keep_three_classes); 01_eda notebook with class-balance figure; label + notebook decisions logged. Next: lengths, R1 vs R2, annotator agreement, review leakage check.
+
+- - 2026-12-07 (S1, session 2): verified 5 votes per row; agreement analysis (dev sets have no 3/5 rows); sentence-length analysis R1 vs R2; figures 02 and 03; agreement decision logged. Next: over-50-words share + longest sentence, Part D (star rating vs label, model_0 errors), Part E (leakage check), README Data section.

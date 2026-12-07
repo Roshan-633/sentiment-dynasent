@@ -73,3 +73,9 @@ Format: decision / alternatives / why / evidence. One entry per choice, newest a
 - **Alternatives:** self-contained notebooks with their own loading code; a proper installable package now (`pyproject.toml` + `pip install -e .`).
 - **Why:** one shared loader means the EDA describes exactly the data the models train on; duplicated logic drifts (a notebook-only file search would have picked up the `__MACOSX` junk the script already filtered). Packaging is deferred to S8, where it is the whole job.
 - **Evidence:** —
+
+## 2026-12-07: Keep 3/5-agreement rows in training (for now)
+- **Decision:** train on all three-class rows, including those where only 3 of 5 workers chose the gold label.
+- **Alternatives:** keep only rows with at least 4/5 agreement; replace hard labels with soft labels from the vote proportions.
+- **Why:** the dev sets contain no 3/5 rows at all, while 43% of Round 1 train and 30% of Round 2 train do, so the model learns from noisier labels than it is graded on. Dropping those rows would remove a large share of training data on an untested assumption. The baseline keeps all rows; whether filtering helps is tested as an S5 ablation (≥ 4/5 rows only), and soft labels are the S7 experiment.
+- **Evidence:** every train/dev row has exactly 5 votes; reports/figures/02_agreement.png; 01_eda.ipynb.
