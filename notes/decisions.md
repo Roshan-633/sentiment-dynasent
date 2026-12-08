@@ -91,3 +91,15 @@ Format: decision / alternatives / why / evidence. One entry per choice, newest a
 - **Alternatives:** the full length (up to 258 words) with dynamic padding; a lower cap.
 - **Why:** only 0.28% of R1 train/dev sentences and almost no R2 sentences exceed 50 words, so the cap loses almost nothing while keeping batches small. Transformer limits are set separately in S4 (subword tokens are longer than words).
 - **Evidence:** over-50 table in 01_eda.ipynb.
+
+## 2026-12-09: One shared evaluation function, logged to results.csv
+- **Decision:** every model is scored by `evaluate()` in `src/evaluate.py`, which appends one row per (model, split) to `reports/results.csv` with date, settings and git commit. Test splits are refused unless `allow_test=True` (S8 only). Results are produced by scripts (`python -m src....`), never by notebooks.
+- **Alternatives:** metrics computed separately in each notebook; an experiment tracker such as MLflow; no commit column.
+- **Why:** identical metrics and label order make models comparable; the commit hash tells apart results with the same settings but different code (e.g. bug fixes in S3), provided code is committed before each logged run; the test guard enforces the frozen-test rule in code. MLflow would be overkill for a solo project.
+- **Evidence:** the majority baseline matched the hand-computed values (accuracy 0.3333, macro-F1 0.1667 on both dev sets).
+
+## 2026-12-09: Run pipeline scripts as modules (`python -m src.<script>`)
+- **Decision:** run every pipeline script from the repo root as `python -m src.<script>` (e.g. `python -m src.train_baselines`).
+- **Alternatives:** `python src/<script>.py`; making the project an installable package (`pip install -e .`).
+- **Why:** `python src/x.py` puts `src/` on Python's search path, so `from src.data import ...` fails. `-m` puts the repo root on the path, so all `src.` imports work from scripts, notebooks and Colab alike. Packaging is the cleaner long-term fix, deferred to S8. (`download_data.py` imports nothing from `src`, so `python src/download_data.py` still works.)
+- **Evidence:** `python -m src.train_baselines` runs; the imports resolve.
