@@ -19,6 +19,7 @@ CONFIGS = {
     "majority": {},
     "tfidf_word": {"use_char": False, "class_weight": None},
     "tfidf_word_bal": {"use_char": False, "class_weight": "balanced"},
+    "tfidf_word_char_bal": {"use_char": True, "class_weight": "balanced"},
 }
 
 def load_train() -> pd.DataFrame:
