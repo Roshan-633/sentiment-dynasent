@@ -11,3 +11,5 @@
 - 2026-12-08 (S1, session 3): stars vs label (inverted pattern), model_0 at chance on R1 dev, over-50 share, leakage check (63% review overlap, generic duplicates); README Data section; split and max-length decisions. S1 done. Next: S2 evaluation + baselines.
 
 - 2026-12-09 (S2, session 1): src/evaluate.py (macro-F1, per-class F1, confusion matrix, results.csv with commit hash, test guard); majority baseline: macro-F1 0.1667 on R1 and R2 dev, matching the hand calculation. Next: TF-IDF + Logistic Regression.
+
+- 2026-12-09 (S2, session 2): TF-IDF + LR baselines (word, word balanced, word+char balanced); balanced weights fix the neutral bias (R1 negative recall 0.39 → 0.64); best baseline macro-F1 R1 0.7101 / R2 0.5458, an R1–R2 gap of about 0.16. Next: 02_baselines notebook (confusion matrices, top words per class) + README Results.

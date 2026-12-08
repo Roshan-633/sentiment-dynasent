@@ -109,3 +109,9 @@ Format: decision / alternatives / why / evidence. One entry per choice, newest a
 - **Alternatives:** no weighting.
 - **Why:** train is 50.8% neutral but dev is balanced. Without weights the model over-predicts neutral (R1 dev negative recall 0.39, with 562 of 1,200 negatives called neutral). Balanced weights raised R1 dev macro-F1 from 0.6166 to 0.6977 (well beyond noise of about ±0.008 at n=3,600). R2 dev fell from 0.5517 to 0.5382, which is within noise (about ±0.019 at n=720); a possible cause is that weights computed on R1-dominated train downweight R2's rarer neutrals.
 - **Evidence:** results.csv rows tfidf_word and tfidf_word_bal (commit d433e59).
+
+## 2026-12-09: Best baseline = TF-IDF word 1-2 + char 2-5 grams, balanced LR
+- **Decision:** `tfidf_word_char_bal` is the reference baseline for S3 onward.
+- **Alternatives:** word n-grams only (5× faster to train).
+- **Why:** highest macro-F1 on both dev sets (R1 0.7101, R2 0.5458). The gain over word-only is small: R1 +0.012, about the noise level; R2 +0.008, within noise. The training cost (36 s vs 7 s) is negligible. All TF-IDF variants are effectively tied on R2 dev (0.538–0.552), so model differences there need a paired test (planned for S5).
+- **Evidence:** results.csv rows tfidf_word_bal and tfidf_word_char_bal (commits d433e59, b6f84b6).
