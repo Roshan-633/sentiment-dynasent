@@ -103,3 +103,9 @@ Format: decision / alternatives / why / evidence. One entry per choice, newest a
 - **Alternatives:** `python src/<script>.py`; making the project an installable package (`pip install -e .`).
 - **Why:** `python src/x.py` puts `src/` on Python's search path, so `from src.data import ...` fails. `-m` puts the repo root on the path, so all `src.` imports work from scripts, notebooks and Colab alike. Packaging is the cleaner long-term fix, deferred to S8. (`download_data.py` imports nothing from `src`, so `python src/download_data.py` still works.)
 - **Evidence:** `python -m src.train_baselines` runs; the imports resolve.
+
+## 2026-12-09: class_weight="balanced" for Logistic Regression
+- **Decision:** use balanced class weights (each class weighted by n_rows / (3 × class_count)).
+- **Alternatives:** no weighting.
+- **Why:** train is 50.8% neutral but dev is balanced. Without weights the model over-predicts neutral (R1 dev negative recall 0.39, with 562 of 1,200 negatives called neutral). Balanced weights raised R1 dev macro-F1 from 0.6166 to 0.6977 (well beyond noise of about ±0.008 at n=3,600). R2 dev fell from 0.5517 to 0.5382, which is within noise (about ±0.019 at n=720); a possible cause is that weights computed on R1-dominated train downweight R2's rarer neutrals.
+- **Evidence:** results.csv rows tfidf_word and tfidf_word_bal (commit d433e59).
